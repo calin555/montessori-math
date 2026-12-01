@@ -87,10 +87,11 @@
       const ds = numByLevel(ctx.level + 1, 2), n = +ds.slice().reverse().join('');
       const b = MM.pvBoard({ kind: 'golden', cats: [3, 2, 1, 0], controls: { remove: true } });
       stage.append(MM.ui.task(T('Adu-mi ', 'Bring me ') + MM.fmt(n), MM.words(n)), b.bank(), h('div', { class: 'hint' }, T('Tava ta', 'Your tray')), b.el,
-        MM.ui.toolbar(MM.btn('🔈', () => MM.say(MM.words(n))), MM.btn(T('Verifică ✓', 'Check ✓'), () => {
+        MM.ui.toolbar(MM.btn('🔈', () => MM.say(T('Adu-mi ', 'Bring me ') + MM.words(n))), MM.btn(T('Verifică ✓', 'Check ✓'), () => {
           const ok = [0, 1, 2, 3].every(c => b.counts[c] === (ds[c] || 0));
           if (ok) { MM.say(MM.words(n)); ctx.success(null, { next: ctx.rerender }); } else ctx.fail(b.value() === n ? T('Cantitatea e corectă, dar folosește cel mult 9 din fiecare categorie.', 'The amount is right, but use at most 9 of each category.') : T('Pe tavă ai ', 'Your tray has ') + MM.fmt(b.value()) + '.');
         }, 'btn-check')));
+      MM.say(T('Adu-mi ', 'Bring me ') + MM.words(n));
     }
   });
 

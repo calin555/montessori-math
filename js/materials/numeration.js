@@ -134,8 +134,8 @@
         stage.appendChild(MM.ui.choices(opts.map(v => ({ value: v, label: MM.words(v) })), (v, b) => { if (v === n) { b.classList.add('ok'); MM.say(MM.words(n)); ctx.success(null, { next: ctx.rerender }); } else { b.classList.add('no'); ctx.fail(); } }));
         return;
       }
-      stage.append(MM.ui.task(T('Arată-mi cifra „', 'Show me “') + MM.words(n) + '”', MM.btn('🔈 ' + T('Ascultă din nou', 'Listen again'), () => MM.say(MM.words(n)), 'small')));
-      MM.say(MM.words(n));
+      stage.append(MM.ui.task(T('Arată-mi cifra „', 'Show me “') + MM.words(n) + '”', MM.btn('🔈 ' + T('Ascultă din nou', 'Listen again'), () => MM.say(T('Arată-mi ', 'Show me ') + MM.words(n)), 'small')));
+      MM.say(T('Arată-mi ', 'Show me ') + MM.words(n));
       const row = h('div', { class: 'tray' });
       MM.shuffle([n, ...MM.shuffle(MM.range(0, max).filter(x => x !== n)).slice(0, ctx.level === 0 ? 2 : 4)]).forEach(v => { const c = card(v); c.addEventListener('click', () => { if (v === n) { c.classList.add('wobble'); ctx.success(null, { next: ctx.rerender }); } else { c.classList.add('shake'); setTimeout(() => c.classList.remove('shake'), 400); ctx.fail(T('Aceasta este ', 'This is ') + MM.words(v) + '.'); } }); row.appendChild(c); });
       stage.appendChild(row);

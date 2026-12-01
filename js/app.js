@@ -109,7 +109,7 @@
       h('summary', null, '📖 ' + T('Prezentarea (pentru adult și copil)', 'The presentation (for adult and child)')),
       h('ol', null, steps.map(s => h('li', null, s))),
       m.aim ? h('p', { class: 'aim' }, h('b', null, T('Scop: ', 'Aim: ')), MM.tx(m.aim)) : null,
-      h('button', { class: 'btn btn-ghost small', type: 'button', onclick: () => MM.say(steps.join('. ')) }, '🔈 ' + T('Ascultă', 'Listen')));
+      h('button', { class: 'btn btn-ghost small', type: 'button', onclick: () => MM.sayPresentation(m.id, MM.tx(m.title), steps) }, '🔈 ' + T('Ascultă', 'Listen')));
     const view = h('div', { class: 'view material-view', style: { '--ac': a.color } },
       crumbs([[T('Acasă', 'Home'), '#/'], [MM.tx(a.title), '#/a/' + a.id], [MM.tx(m.title)]]),
       h('div', { class: 'mat-head' }, matIcon(m), h('div', { class: 'mat-head-text' }, h('h1', null, MM.tx(m.title)), h('p', null, MM.tx(m.sub)), meta)),
@@ -164,7 +164,7 @@
           MM.btn(T('Resetează progresul', 'Reset progress'), () => { if (confirm(T('Ștergi tot progresul lui ' + p.name + '?', 'Erase all progress of ' + p.name + '?'))) { p.progress = {}; p.stars = 0; p.city = {}; MM.save(); applyStatic(); route(); } }, 'btn-danger'))),
       h('div', { class: 'card' }, h('h2', null, T('Setări', 'Settings')),
         h('label', { class: 'switch' }, h('input', { type: 'checkbox', checked: MM.state.sound, onchange: e => { MM.state.sound = e.target.checked; MM.save(); applyStatic(); } }), ' ' + T('Efecte sonore', 'Sound effects')),
-        h('label', { class: 'switch' }, h('input', { type: 'checkbox', checked: MM.state.voice, onchange: e => { MM.state.voice = e.target.checked; MM.save(); } }), ' ' + T('Voce (citește numerele cu voce tare)', 'Voice (reads numbers aloud)'))),
+        h('label', { class: 'switch' }, h('input', { type: 'checkbox', checked: MM.state.voice, onchange: e => { MM.state.voice = e.target.checked; MM.save(); if (!MM.state.voice && MM.voice) MM.voice.stop(); } }), ' ' + T('Voce (citește numerele cu voce tare)', 'Voice (reads numbers aloud)'))),
       h('div', { class: 'card' }, h('h2', null, T('Despre metodă', 'About the method')),
         h('p', null, T('Aplicația urmează parcursul matematic Montessori: de la concret la abstract. Copilul începe cu cantitatea (tijele, fusele, mărgelele), învață simbolul (cifrele de șmirghel, cartonașele), înțelege sistemul zecimal cu mărgelele aurii și apoi trece treptat, prin jocul cu ștampile, ramele cu mărgele și tabla de șah, la calculul pe hârtie.', 'The app follows the Montessori mathematics journey: from concrete to abstract. The child starts with quantity (rods, spindles, beads), learns the symbol (sandpaper numerals, cards), understands the decimal system with the golden beads and then gradually moves, through the stamp game, bead frames and checkerboard, to calculation on paper.')),
         h('p', null, T('Culorile sunt cele ale materialelor reale: barele de mărgele 1 roșu, 2 verde, 3 roz, 4 galben, 5 albastru deschis, 6 mov, 7 alb, 8 maro, 9 albastru închis, 10 auriu; ierarhiile: unități verde, zeci albastru, sute roșu, mii verde.', 'Colours match the real materials: bead bars 1 red, 2 green, 3 pink, 4 yellow, 5 light blue, 6 purple, 7 white, 8 brown, 9 dark blue, 10 golden; hierarchies: units green, tens blue, hundreds red, thousands green.')),
@@ -178,7 +178,7 @@
     const hash = location.hash.replace(/^#\/?/, ''); const [k, v] = hash.split('/');
     let view;
     if (!k) view = home(); else if (k === 'a') view = area(v); else if (k === 'm') view = material(v); else if (k === 'oras') view = city(); else if (k === 'parinti') view = parents(); else if (k === 'toate') view = all(); else view = notFound();
-    try { if ('speechSynthesis' in window) speechSynthesis.cancel(); } catch (e) {}
+    try { if (MM.voice && MM.voice.stop) MM.voice.stop(); else if ('speechSynthesis' in window) speechSynthesis.cancel(); } catch (e) {}
     app.innerHTML = ''; app.appendChild(view); window.scrollTo(0, 0);
   }
   window.addEventListener('hashchange', route);

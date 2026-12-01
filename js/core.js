@@ -63,22 +63,42 @@
   const EN_U = ['zero', 'one', 'two', 'three', 'four', 'five', 'six', 'seven', 'eight', 'nine'];
   const EN_TEEN = ['ten', 'eleven', 'twelve', 'thirteen', 'fourteen', 'fifteen', 'sixteen', 'seventeen', 'eighteen', 'nineteen'];
   const EN_TENS = ['', 'ten', 'twenty', 'thirty', 'forty', 'fifty', 'sixty', 'seventy', 'eighty', 'ninety'];
-  function ro99(n) { if (n < 10) return RO_U[n]; if (n < 20) return RO_TEEN[n - 10]; const t = Math.floor(n / 10), u = n % 10; return RO_TENS[t] + (u ? ' și ' + RO_U[u] : ''); }
+  function ro99(n, fem) { if (n < 10) return fem && n === 1 ? 'una' : fem && n === 2 ? 'două' : RO_U[n]; if (n < 20) return RO_TEEN[n - 10]; const t = Math.floor(n / 10), u = n % 10; if (!u) return RO_TENS[t]; const unit = fem && u === 1 ? 'una' : fem && u === 2 ? 'două' : RO_U[u]; return RO_TENS[t] + ' și ' + unit; }
   function en99(n) { if (n < 10) return EN_U[n]; if (n < 20) return EN_TEEN[n - 10]; const t = Math.floor(n / 10), u = n % 10; return EN_TENS[t] + (u ? '-' + EN_U[u] : ''); }
-  function ro999(n) { const h = Math.floor(n / 100), r = n % 100; const parts = []; if (h) parts.push(h === 1 ? 'o sută' : RO_FEM[h] + ' sute'); if (r || !h) parts.push(ro99(r)); return parts.join(' '); }
-  function en999(n) { const h = Math.floor(n / 100), r = n % 100; const parts = []; if (h) parts.push(EN_U[h] + ' hundred'); if (r || !h) parts.push(en99(r)); return parts.join(' '); }
+  function ro999(n, fem) { const h = Math.floor(n / 100), r = n % 100; const parts = []; if (h) parts.push(h === 1 ? 'o sută' : RO_FEM[h] + ' sute'); if (r || !h) parts.push(ro99(r, fem)); return parts.join(' '); }
+  function en999(n) { const h = Math.floor(n / 100), r = n % 100; const parts = []; if (h) parts.push(EN_U[h] + ' hundred'); if (r) parts.push((h ? 'and ' : '') + en99(r)); else if (!h) parts.push(en99(r)); return parts.join(' '); }
   MM.words = function (n, lang) {
     lang = lang || MM.lang();
-    if (n < 0 || n > 999999 || n % 1) return String(n);
-    if (lang === 'en') { if (n < 1000) return en999(n); const th = Math.floor(n / 1000), r = n % 1000; return en999(th) + ' thousand' + (r ? ' ' + en999(r) : ''); }
+    n = Math.round(Number(n));
+    if (!(n >= 0) || n > 999999999) return String(n);
+    if (lang === 'en') {
+      if (n < 1000) return en999(n);
+      const mil = Math.floor(n / 1000000), rest = n % 1000000;
+      const th = Math.floor(rest / 1000), r = rest % 1000;
+      const parts = [];
+      if (mil) parts.push(mil === 1 ? 'one million' : en999(mil) + ' million');
+      if (th) parts.push(th === 1 ? 'one thousand' : en999(th) + ' thousand');
+      if (r) parts.push((th && r < 100) || (!th && mil && r < 100) ? 'and ' + en99(r) : en999(r));
+      return parts.join(mil && (th || r) ? ', ' : ' ');
+    }
     if (n < 1000) return ro999(n);
-    const th = Math.floor(n / 1000), r = n % 1000;
-    let s;
-    if (th === 1) s = 'o mie';
-    else if (th === 2) s = 'două mii';
-    else if (th < 20) s = ro999(th) + ' mii';
-    else s = ro999(th) + ' de mii';
-    return s + (r ? ' ' + ro999(r) : '');
+    const mil = Math.floor(n / 1000000), rest = n % 1000000;
+    const th = Math.floor(rest / 1000), r = rest % 1000;
+    const parts = [];
+    if (mil) {
+      if (mil === 1) parts.push('un milion');
+      else if (mil === 2) parts.push('două milioane');
+      else if (mil < 20) parts.push(ro999(mil) + ' milioane');
+      else parts.push(ro999(mil) + ' de milioane');
+    }
+    if (th) {
+      if (th === 1) parts.push('o mie');
+      else if (th === 2) parts.push('două mii');
+      else if (th < 20) parts.push(ro999(th) + ' mii');
+      else parts.push(ro999(th, true) + ' de mii');
+    }
+    if (r) parts.push(ro999(r));
+    return parts.join(' ');
   };
 
   // ---------- sound & voice ----------
@@ -113,6 +133,7 @@
       u.rate = 0.9; speechSynthesis.speak(u);
     } catch (e) {}
   };
+  MM.sayFallback = MM.say;
 
   // ---------- toast & confetti ----------
   let toastTimer;
@@ -211,13 +232,15 @@
         pr.wins++; pr.last = Date.now(); prof.stars++; MM.save();
         MM.sfx.good(); MM.confetti();
         const before = MM.cityItems.filter(i => i.at <= prof.stars - 1).length, after = MM.cityItems.filter(i => i.at <= prof.stars).length;
-        MM.toast((msg || MM.pick(MM.T(['Bravo!', 'Excelent!', 'Foarte bine!', 'Minunat!', 'Super!'], ['Well done!', 'Excellent!', 'Great job!', 'Wonderful!', 'Super!']))) + ' ★', 'good');
+        const praise = msg || MM.pick(MM.T(['Bravo!', 'Excelent!', 'Foarte bine!', 'Minunat!', 'Super!'], ['Well done!', 'Excellent!', 'Great job!', 'Wonderful!', 'Super!']));
+        MM.toast(praise + ' ★', 'good');
+        if (!msg) MM.say(praise, { queue: true });
         if (after > before) { const it = MM.cityItems[after - 1]; setTimeout(() => { MM.sfx.star(); MM.toast(MM.T('Ai deblocat în orașul tău: ', 'Unlocked for your city: ') + it.e + ' ' + MM.tx(it.n), 'gold'); }, 1500); }
         MM.updateStars && MM.updateStars();
         ctx.onWin && ctx.onWin();
         if (opts.next) setTimeout(opts.next, opts.delay || 1300);
       },
-      fail(msg) { MM.sfx.bad(); MM.toast(msg || MM.pick(MM.T(['Mai încearcă!', 'Aproape! Mai verifică o dată.', 'Uită-te din nou cu atenție.'], ['Try again!', 'Almost! Check once more.', 'Look again carefully.'])), 'bad'); },
+      fail(msg) { MM.sfx.bad(); const fb = msg || MM.pick(MM.T(['Mai încearcă!', 'Aproape! Mai verifică o dată.', 'Uită-te din nou cu atenție.'], ['Try again!', 'Almost! Check once more.', 'Look again carefully.'])); MM.toast(fb, 'bad'); if (!msg) MM.say(fb, { queue: true }); },
       info(msg) { MM.toast(msg, 'info'); },
       rerender: onRerender
     };
