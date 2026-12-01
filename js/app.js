@@ -13,8 +13,13 @@
     document.title = T('Călătoria Matematică Montessori', 'Montessori Math Journey');
     document.getElementById('langBtn').textContent = MM.lang() === 'ro' ? 'EN' : 'RO';
     document.getElementById('langBtn').title = MM.lang() === 'ro' ? 'English' : 'Română';
-    document.getElementById('soundBtn').textContent = MM.state.sound ? '🔊' : '🔇';
-    document.getElementById('soundBtn').title = T('Sunet', 'Sound');
+    const sb = document.getElementById('soundBtn');
+    sb.innerHTML = ''; sb.appendChild(MM.icon.ui(MM.state.sound ? 'sound' : 'mute', 22));
+    sb.title = T('Sunet', 'Sound'); sb.classList.toggle('is-off', !MM.state.sound);
+    sb.setAttribute('aria-pressed', MM.state.sound ? 'true' : 'false');
+    const sp = document.getElementById('starsPill');
+    const starIco = sp.querySelector('.star');
+    if (starIco && !starIco.querySelector('svg')) { starIco.textContent = ''; starIco.appendChild(MM.icon.ui('star', 18)); }
     MM.updateStars();
   }
   document.getElementById('langBtn').addEventListener('click', () => { MM.state.lang = MM.lang() === 'ro' ? 'en' : 'ro'; MM.save(); applyStatic(); route(); });
@@ -44,21 +49,21 @@
           h('div', { class: 'hello' },
             h('a', { class: 'avatar-big', href: '#/parinti', title: T('Schimbă profilul', 'Switch profile') }, p.avatar),
             h('div', null, h('div', { class: 'hello-name' }, T('Bună, ', 'Hello, ') + p.name + '!'),
-              h('div', { class: 'progress-line' }, nx ? T(`Încă ${nx.at - p.stars} ★ până deblochezi ${nx.e} în orașul tău`, `${nx.at - p.stars} more ★ to unlock ${nx.e} in your city`) : T('Ai deblocat tot orașul! 🎉', 'You unlocked the whole city! 🎉')),
+              h('div', { class: 'progress-line' }, nx ? T(`Încă ${nx.at - p.stars} ★ până deblochezi „${MM.tx(nx.n)}” în orașul tău`, `${nx.at - p.stars} more ★ to unlock “${MM.tx(nx.n)}” in your city`) : T('Ai deblocat tot orașul! 🎉', 'You unlocked the whole city! 🎉')),
               h('div', { class: 'pbar' }, h('div', { class: 'pbar-fill', style: { width: pct + '%' } })))),
           h('div', { class: 'hero-btns' },
-            lastMat ? h('a', { class: 'btn btn-big btn-gold', href: '#/m/' + lastMat.id }, '▶ ' + T('Continuă: ', 'Continue: ') + MM.tx(lastMat.title)) : h('a', { class: 'btn btn-big btn-gold', href: '#/m/golden-intro' }, '▶ ' + T('Începe cu mărgelele aurii', 'Start with the golden beads')),
-            h('a', { class: 'btn btn-big btn-sky', href: '#/oras' }, '🏙️ ' + T('Orașul meu', 'My city')),
+            lastMat ? h('a', { class: 'btn btn-big btn-gold', href: '#/m/' + lastMat.id }, MM.icon.ui('play', 20), ' ' + T('Continuă: ', 'Continue: ') + MM.tx(lastMat.title)) : h('a', { class: 'btn btn-big btn-gold', href: '#/m/golden-intro' }, MM.icon.ui('play', 20), ' ' + T('Începe cu mărgelele aurii', 'Start with the golden beads')),
+            h('a', { class: 'btn btn-big btn-sky', href: '#/oras' }, MM.icon.ui('city', 20), ' ' + T('Orașul meu', 'My city')),
             h('span', { class: 'mini-stat' }, T(`${tried} din ${total} materiale încercate`, `${tried} of ${total} materials tried`))))),
       h('h2', { class: 'section-title' }, T('Alege o zonă a călătoriei', 'Choose a part of the journey')),
       h('div', { class: 'area-grid' }, MM.areas.map((a, i) => {
         const ms = matsOf(a.id); const done = ms.filter(m => (p.progress[m.id] || {}).wins >= 3).length;
         return h('a', { class: 'area-card', href: '#/a/' + a.id, style: { '--ac': a.color, animationDelay: i * 40 + 'ms' } },
-          h('div', { class: 'area-ico' }, a.icon),
+          h('div', { class: 'area-ico' }, MM.icon.area(a.id, 48)),
           h('div', { class: 'area-body' }, h('div', { class: 'area-num' }, T('Etapa ', 'Stage ') + (i + 1)), h('h3', null, MM.tx(a.title)), h('p', null, MM.tx(a.desc)),
             h('div', { class: 'area-meta' }, h('span', null, ms.length + ' ' + T('materiale', 'materials')), h('span', { class: 'pbar small' }, h('span', { class: 'pbar-fill', style: { width: (ms.length ? (done / ms.length) * 100 : 0) + '%' } })))));
       })),
-      h('div', { class: 'home-foot' }, h('a', { class: 'btn btn-ghost', href: '#/parinti' }, '👪 ' + T('Pentru părinți și educatori', 'For parents & teachers')), h('a', { class: 'btn btn-ghost', href: '#/toate' }, '📚 ' + T('Toate materialele', 'All materials')))
+      h('div', { class: 'home-foot' }, h('a', { class: 'btn btn-ghost', href: '#/parinti' }, MM.icon.ui('parents', 20), ' ' + T('Pentru părinți și educatori', 'For parents & teachers')), h('a', { class: 'btn btn-ghost', href: '#/toate' }, MM.icon.ui('book', 20), ' ' + T('Toate materialele', 'All materials')))
     );
   }
 
@@ -71,13 +76,13 @@
     const i = MM.areas.indexOf(a);
     return h('div', { class: 'view area-view', style: { '--ac': a.color } },
       crumbs([[T('Acasă', 'Home'), '#/'], [MM.tx(a.title)]]),
-      h('div', { class: 'area-head' }, h('div', { class: 'area-ico big' }, a.icon), h('div', null, h('div', { class: 'area-num' }, T('Etapa ', 'Stage ') + (i + 1)), h('h1', null, MM.tx(a.title)), h('p', null, MM.tx(a.desc)))),
+      h('div', { class: 'area-head' }, h('div', { class: 'area-ico big' }, MM.icon.area(a.id, 64)), h('div', null, h('div', { class: 'area-num' }, T('Etapa ', 'Stage ') + (i + 1)), h('h1', null, MM.tx(a.title)), h('p', null, MM.tx(a.desc)))),
       h('div', { class: 'mat-grid' }, matsOf(id).map(matCard)),
       h('div', { class: 'area-nav' }, i > 0 ? h('a', { class: 'btn btn-ghost', href: '#/a/' + MM.areas[i - 1].id }, '← ' + MM.tx(MM.areas[i - 1].title)) : h('span'), i < MM.areas.length - 1 ? h('a', { class: 'btn btn-ghost', href: '#/a/' + MM.areas[i + 1].id }, MM.tx(MM.areas[i + 1].title) + ' →') : h('span')));
   }
   function all() {
     return h('div', { class: 'view' }, crumbs([[T('Acasă', 'Home'), '#/'], [T('Toate materialele', 'All materials')]]), h('h1', null, T('Toate materialele', 'All materials') + ' (' + MM.materials.length + ')'),
-      MM.areas.map(a => [h('h2', { class: 'section-title' }, a.icon + ' ' + MM.tx(a.title)), h('div', { class: 'mat-grid' }, matsOf(a.id).map(matCard))]));
+      MM.areas.map(a => [h('h2', { class: 'section-title' }, h('span', { class: 'area-ico', style: { width: '36px', height: '36px', display: 'inline-flex', verticalAlign: 'middle', marginRight: '8px' } }, MM.icon.area(a.id, 32)), ' ' + MM.tx(a.title)), h('div', { class: 'mat-grid' }, matsOf(a.id).map(matCard))]));
   }
   function crumbs(list) { return h('nav', { class: 'crumbs' }, list.map((c, i) => [i ? h('span', { class: 'sep' }, '›') : null, c[1] ? h('a', { href: c[1] }, c[0]) : h('span', null, c[0])])); }
 
@@ -122,7 +127,7 @@
     const unlocked = MM.cityItems.filter(i => i.at <= p.stars);
     unlocked.forEach((it, k) => {
       const pos = p.city[it.e] || { x: 6 + ((k * 37) % 88), y: 52 + ((k * 23) % 38) };
-      const el = h('div', { class: 'city-item', style: { left: pos.x + '%', top: pos.y + '%' }, title: MM.tx(it.n) }, it.e);
+      const el = h('div', { class: 'city-item', style: { left: pos.x + '%', top: pos.y + '%' }, title: MM.tx(it.n) }, MM.icon.city(it.e, 72));
       el.addEventListener('pointerdown', e => {
         e.preventDefault(); const r = scene.getBoundingClientRect(); el.classList.add('lift');
         const mv = ev => { const x = Math.max(0, Math.min(94, ((ev.clientX - r.left) / r.width) * 100 - 3)), y = Math.max(20, Math.min(90, ((ev.clientY - r.top) / r.height) * 100 - 5)); el.style.left = x + '%'; el.style.top = y + '%'; p.city[it.e] = { x, y }; };
@@ -133,7 +138,7 @@
     });
     if (!unlocked.length) scene.appendChild(h('div', { class: 'city-empty' }, T('Câștigă prima stea ca să începi să-ți construiești orașul!', 'Earn your first star to start building your city!')));
     return h('div', { class: 'view city-view' }, crumbs([[T('Acasă', 'Home'), '#/'], [T('Orașul meu', 'My city')]]),
-      h('h1', null, '🏙️ ' + T('Orașul lui ', 'City of ') + p.name),
+      h('h1', null, MM.icon.ui('city', 28), ' ' + T('Orașul lui ', 'City of ') + p.name),
       h('p', null, T('Fiecare exercițiu reușit îți aduce o stea ★. Cu stelele deblochezi clădiri, mașini și surprize. Trage-le oriunde vrei în oraș!', 'Every solved exercise earns a star ★. Stars unlock buildings, vehicles and surprises. Drag them anywhere in your city!')),
       scene,
       h('h2', { class: 'section-title' }, T('Colecția', 'Collection') + ` (${unlocked.length}/${MM.cityItems.length})`),
@@ -146,9 +151,9 @@
     const nameIn = h('input', { class: 'text-in', value: p.name, maxlength: 20, 'aria-label': T('Nume', 'Name') });
     let av = p.avatar;
     const avs = h('div', { class: 'avatars' }, AVATARS.map(a => h('button', { type: 'button', class: 'av' + (a === av ? ' on' : ''), onclick: e => { av = a; avs.querySelectorAll('.av').forEach(b => b.classList.remove('on')); e.currentTarget.classList.add('on'); } }, a)));
-    const rows = MM.areas.map(a => matsOf(a.id).map(m => { const w = (p.progress[m.id] || {}).wins || 0; return h('tr', null, h('td', null, a.icon + ' ' + MM.tx(m.title)), h('td', null, String(w)), h('td', null, stars(w))); }));
+    const rows = MM.areas.map(a => matsOf(a.id).map(m => { const w = (p.progress[m.id] || {}).wins || 0; return h('tr', null, h('td', null, MM.tx(m.title)), h('td', null, String(w)), h('td', null, stars(w))); }));
     return h('div', { class: 'view parents' }, crumbs([[T('Acasă', 'Home'), '#/'], [T('Pentru părinți', 'For parents')]]),
-      h('h1', null, '👪 ' + T('Pentru părinți și educatori', 'For parents & teachers')),
+      h('h1', null, MM.icon.ui('parents', 28), ' ' + T('Pentru părinți și educatori', 'For parents & teachers')),
       h('div', { class: 'card' }, h('h2', null, T('Profilul copilului', 'Child profile')),
         h('div', { class: 'profiles' }, MM.state.profiles.map(q => h('button', { type: 'button', class: 'prof' + (q.id === p.id ? ' on' : ''), onclick: () => { MM.state.current = q.id; MM.save(); applyStatic(); route(); } }, h('span', { class: 'pav' }, q.avatar), q.name, h('small', null, q.stars + ' ★')))),
         h('label', null, T('Nume: ', 'Name: '), nameIn), avs,

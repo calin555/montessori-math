@@ -71,7 +71,7 @@
   // ===== length =====
   MM.material({
     id: 'length', area: 'measure',
-    icon: '<div style="font-size:2rem">📏</div>',
+    icon: () => { const s = MM.svg('svg', { viewBox: '0 0 64 64', width: 56, height: 56 }); s.innerHTML = '<rect x="6" y="24" width="52" height="16" rx="2" fill="#ffe08a" stroke="#c98918" stroke-width="1.5"/><g fill="#5a4300">' + Array.from({length:11},(_,i)=>`<rect x="${8+i*4.6}" y="24" width="1.2" height="${i%5?6:10}"/>`).join('') + '</g><rect x="8" y="18" width="28" height="6" rx="1" fill="#f2b632"/>'; return s; },
     title: { ro: 'Măsurarea lungimii', en: 'Measuring Length' }, sub: { ro: 'Centimetri și milimetri cu rigla', en: 'Centimetres and millimetres with a ruler' },
     aim: { ro: 'Folosirea riglei; 1 cm = 10 mm (din nou sistemul zecimal).', en: 'Using a ruler; 1 cm = 10 mm (the decimal system again).' },
     present: { ro: ['Pune obiectul cu un capăt exact la 0.', 'Citește numărul de pe riglă unde se termină obiectul.', 'Între doi centimetri sunt 10 milimetri.', 'Scrie lungimea în centimetri (și milimetri).'], en: ['Place one end of the object exactly at 0.', 'Read the number on the ruler where the object ends.', 'Between two centimetres there are 10 millimetres.', 'Write the length in centimetres (and millimetres).'] },

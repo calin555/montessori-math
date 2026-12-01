@@ -46,13 +46,13 @@
   // ===== Pink tower =====
   MM.material({
     id: 'pink-tower', area: 'sensorial',
-    icon: () => { const d = h('div', { class: 'tower' }); [16, 24, 32, 40].forEach(s => d.appendChild(h('div', { class: 'pcube', style: { width: s + 'px', height: s / 2 + 4 + 'px' } }))); return d; },
+    icon: () => { const d = h('div', { class: 'tower' }); [3, 5, 7, 9].forEach(n => d.appendChild(MM.isoPink(n, 4))); return d; },
     title: { ro: 'Turnul roz', en: 'Pink Tower' }, sub: { ro: '10 cuburi de la 1 cm la 10 cm', en: '10 cubes from 1 cm to 10 cm' },
     aim: { ro: 'Discriminarea mărimii în trei dimensiuni; cubul cel mai mic este 1 cm³, cel mai mare 1000 cm³.', en: 'Discrimination of size in three dimensions; the smallest cube is 1 cm³, the largest 1000 cm³.' },
     present: { ro: ['Adu cuburile pe covor, de la cel mai mare la cel mai mic.', 'Pune jos cel mai mare cub.', 'Alege mereu cel mai mare cub rămas și așază-l exact în mijlocul celui de dedesubt.', 'Cel mai mic cub stă în vârf. Privește turnul din toate părțile!'], en: ['Bring the cubes to the rug, from largest to smallest.', 'Put down the largest cube.', 'Always choose the largest remaining cube and place it in the centre of the one below.', 'The smallest cube sits on top. Look at the tower from every side!'] },
     render(stage, ctx) {
-      const unit = Math.max(10, Math.min(22, Math.floor(((stage.clientWidth || 600) * 0.4) / 10)));
-      const mk = n => h('div', { class: 'pcube', style: { width: n * unit + 'px', height: n * unit * 0.5 + 6 + 'px', margin: '2px' }, title: n + ' cm' });
+      const unit = Math.max(7, Math.min(13, Math.floor(((stage.clientWidth || 600) * 0.26) / 10)));
+      const mk = n => MM.isoPink(n, unit, 'pcube');
       orderGame(stage, ctx, { items: MM.range(1, 10), order: 'desc', makeEl: mk, builtCls: 'tower', task: T('Construiește turnul roz: începe cu cel mai mare cub', 'Build the pink tower: start with the largest cube'), sub: T('Cuburile se pun unul peste altul (aici, de sus în jos le vezi de la mare la mic).', 'Cubes go one on top of another (here shown from large to small).'), wrongMsg: () => T('Caută cel mai mare cub rămas.', 'Look for the largest cube left.'), winMsg: T('Turnul e gata!', 'The tower is done!') });
       // display tower upright: reverse visual order
       stage.querySelector('.tower').style.flexDirection = 'column-reverse';

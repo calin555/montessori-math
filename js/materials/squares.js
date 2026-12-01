@@ -119,7 +119,7 @@
       tray.innerHTML = '';
       Object.keys(need).sort((p, q) => need[p] - need[q] || p.localeCompare(q)).forEach(t => {
         const x = t[0], y = t[1];
-        const sw = h('div', { class: 'sw', style: { width: SZ[x] * 9 + 'px', height: SZ[y] * 9 + 'px', background: x === y ? FACE[x] : '#222', boxShadow: `3px 3px 0 ${FACE[t[2]] || '#222'}` } });
+        const sw = MM.isoBox(Math.max(18, SZ[x] * 12), Math.max(18, SZ[y] * 12), Math.max(10, SZ[t[2]] * 8), { front: x === y ? FACE[x] : '#2a2a2a', top: x === y ? MM.shade(FACE[x], 0.25) : '#3a3a3a', right: FACE[t[2]] || '#1a1a1a' });
         const p = h('div', { class: 'piece' + (sel === t ? ' sel' : ''), style: { opacity: left[t] ? 1 : 0.35 } }, sw, pname(t), h('small', null, '× ' + left[t]));
         p.addEventListener('click', () => { if (!left[t]) return; sel = t; MM.sfx.tap(); drawTray(); });
         tray.appendChild(p);
@@ -134,7 +134,10 @@
           if (s.classList.contains('filled')) return;
           if (!sel) return ctx.info(T('Alege mai întâi o piesă de jos.', 'First choose a piece below.'));
           if (sel !== k) { s.classList.add('shake'); setTimeout(() => s.classList.remove('shake'), 400); return ctx.fail(T('Piesa nu se potrivește aici. Uită-te la mărimea și culoarea feței.', 'This piece does not fit here. Look at the size and colour of the face.')); }
-          s.classList.add('filled'); s.style.background = x === y ? FACE[x] : '#222'; s.style.boxShadow = `inset -4px -4px 0 ${FACE[z]}`; s.textContent = pname(k); left[k]--; placed++; MM.sfx.drop();
+          s.classList.add('filled'); s.style.background = 'transparent'; s.style.border = 'none'; s.innerHTML = '';
+          s.appendChild(MM.isoBox(Math.max(10, SZ[x] * unit * 0.72), Math.max(10, SZ[y] * unit * 0.72), Math.max(5, SZ[z] * unit * 0.4), { front: x === y ? FACE[x] : '#2a2a2a', top: x === y ? MM.shade(FACE[x], 0.25) : '#3a3a3a', right: FACE[z] || '#1a1a1a' }));
+          s.appendChild(h('span', { class: 'pname', style: { fontSize: '.65rem', marginTop: '2px' } }, pname(k)));
+          left[k]--; placed++; MM.sfx.drop();
           if (!left[k]) sel = null; drawTray();
           if (placed === total) ctx.success(letters.length === 2 ? '(a + b)³ = a³ + 3a²b + 3ab² + b³' : '(a + b + c)³ ✓', { next: ctx.rerender, delay: 2400 });
         });

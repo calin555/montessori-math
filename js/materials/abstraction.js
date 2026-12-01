@@ -4,7 +4,7 @@
   const MM = window.MM, h = MM.h, T = MM.T;
 
   function beadFrame(stage, ctx, mode, W) {
-    const k = MM.range(0, W - 1).map(() => 0);
+    const k = MM.range(0, W - 1).map(() => 0); let lastMoved = null;
     const maxD = W === 4 ? [2, 3, 4, 4][ctx.level] : [4, 5, 6, 7][ctx.level];
     const rnd = d => MM.rand(Math.pow(10, d - 1), Math.pow(10, d) - 1);
     let target = null, a = 0, b = 0;
@@ -15,13 +15,13 @@
       for (let w = W - 1; w >= 0; w--) {
         const col = MM.catColor(w);
         const left = h('div', { style: { display: 'flex', gap: '1px' } }, MM.range(1, 10 - k[w]).map(() => MM.beads.dot(w % 3 === 0 ? 'green' : w % 3 === 1 ? 'blue' : 'red', 22)));
-        const right = h('div', { style: { display: 'flex', gap: '1px' } }, MM.range(1, k[w]).map(() => MM.beads.dot(w % 3 === 0 ? 'green' : w % 3 === 1 ? 'blue' : 'red', 22)));
+        const right = h('div', { style: { display: 'flex', gap: '1px' } }, MM.range(1, k[w]).map((i) => { const b = MM.beads.dot(w % 3 === 0 ? 'green' : w % 3 === 1 ? 'blue' : 'red', 22); if (lastMoved && lastMoved.w === w && lastMoved.d > 0 && i > k[w] - lastMoved.d) b.classList.add('arrive'); return b; }));
         left.addEventListener('click', () => move(w, 1)); right.addEventListener('click', () => move(w, -1));
         const rail = h('div', { class: 'rail', style: { justifyContent: 'space-between', cursor: 'pointer' } }, left, right);
         const ex = h('div', { style: { display: 'flex', gap: '3px', minWidth: '44px' } },
           (mode === 'add' || mode === 'free') && w < W - 1 ? h('button', { class: 'btn small', type: 'button', title: T('10 aici → 1 pe sârma următoare', '10 here → 1 on the next wire'), onclick: () => exUp(w) }, '⤴') : null,
           (mode === 'sub' || mode === 'free') && w < W - 1 ? h('button', { class: 'btn small', type: 'button', title: T('1 de pe sârma de sus → 10 aici', '1 from the wire above → 10 here'), onclick: () => exDown(w) }, '⤵') : null);
-        frame.appendChild(h('div', { class: 'wire' }, h('span', { class: 'wl', style: { color: col } }, MM.catName(w)), rail, h('span', { class: 'wv', style: { color: col } }, mode === 'read' ? '' : String(k[w])), ex));
+        const wireEl = h('div', { class: 'wire' + (lastMoved && lastMoved.ex && lastMoved.w === w ? ' ex-flash' : '') }, h('span', { class: 'wl', style: { color: col } }, MM.catName(w)), rail, h('span', { class: 'wv', style: { color: col } }, mode === 'read' ? '' : String(k[w])), ex); frame.appendChild(wireEl);
       }
       if (mode !== 'read') shown.textContent = MM.fmt(val());
     }
@@ -29,10 +29,10 @@
       if (mode === 'read') return;
       if (d > 0 && k[w] >= 10) return ctx.info(T('Toate mărgelele sunt mutate. Fă schimbul ⤴: 10 înapoi și 1 pe sârma următoare.', 'All beads are moved. Exchange ⤴: 10 back and 1 on the next wire.'));
       if (d < 0 && k[w] <= 0) return ctx.info(T('Nu mai ai mărgele de luat. Fă schimbul ⤵ de pe sârma următoare.', 'No more beads to take. Exchange ⤵ from the next wire.'));
-      k[w] += d; MM.sfx.bead(); draw();
+      k[w] += d; lastMoved = { w, d }; MM.sfx.bead(); draw();
     }
-    function exUp(w) { if (k[w] < 10) return ctx.info(T('Ai nevoie de 10 mărgele mutate pe această sârmă.', 'You need 10 beads moved on this wire.')); if (k[w + 1] >= 10) return ctx.info(T('Fă mai întâi schimbul pe sârma de sus.', 'Exchange on the wire above first.')); k[w] -= 10; k[w + 1]++; MM.sfx.star(); draw(); }
-    function exDown(w) { if (k[w + 1] < 1) return ctx.info(T('Pe sârma de sus nu e nicio mărgea mutată.', 'No bead moved on the wire above.')); if (k[w] > 0) return ctx.info(T('Schimbul se face când pe această sârmă nu mai ai destule – mai întâi folosește ce ai.', 'Exchange when this wire runs short – use what you have first.')); k[w + 1]--; k[w] += 10; MM.sfx.star(); draw(); }
+    function exUp(w) { if (k[w] < 10) return ctx.info(T('Ai nevoie de 10 mărgele mutate pe această sârmă.', 'You need 10 beads moved on this wire.')); if (k[w + 1] >= 10) return ctx.info(T('Fă mai întâi schimbul pe sârma de sus.', 'Exchange on the wire above first.')); k[w] -= 10; k[w + 1]++; lastMoved = { w: w + 1, d: 1, ex: true }; MM.sfx.star(); draw(); }
+    function exDown(w) { if (k[w + 1] < 1) return ctx.info(T('Pe sârma de sus nu e nicio mărgea mutată.', 'No bead moved on the wire above.')); if (k[w] > 0) return ctx.info(T('Schimbul se face când pe această sârmă nu mai ai destule – mai întâi folosește ce ai.', 'Exchange when this wire runs short – use what you have first.')); k[w + 1]--; k[w] += 10; lastMoved = { w, d: 10, ex: true }; MM.sfx.star(); draw(); }
     const shown = h('span', { class: 'big-num' });
     const check = (want, inpVal, inp) => {
       if (val() !== want) return ctx.fail(T('Pe ramă este ', 'The frame shows ') + MM.fmt(val()) + '.');

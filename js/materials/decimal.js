@@ -38,8 +38,8 @@
     api.set = o => { cats.forEach(c => (counts[c] = o[c] || 0)); api.render(); opts.onChange && opts.onChange(api); };
     api.value = () => { let s = 0; cats.forEach(c => (s += counts[c] * pow(c + 3))); return s / 1000; };
     api.ok9 = () => cats.every(c => counts[c] <= 9);
-    api.exchangeUp = c => { if (counts[c] < 10) { MM.sfx.bad(); MM.toast(T('Ai nevoie de 10 ca să schimbi.', 'You need 10 to exchange.'), 'bad'); return false; } counts[c] -= 10; counts[c + 1]++; MM.sfx.star(); api.render(); opts.onChange && opts.onChange(api); return true; };
-    api.exchangeDown = c => { if (counts[c] < 1) { MM.sfx.bad(); MM.toast(T('Nu ai nimic de schimbat aici.', 'Nothing to exchange here.'), 'bad'); return false; } counts[c]--; counts[c - 1] += 10; MM.sfx.star(); api.render(); opts.onChange && opts.onChange(api); return true; };
+    api.exchangeUp = c => { if (counts[c] < 10) { MM.sfx.bad(); MM.toast(T('Ai nevoie de 10 ca să schimbi.', 'You need 10 to exchange.'), 'bad'); return false; } counts[c] -= 10; counts[c + 1]++; MM.sfx.star(); api.render(); const up = el.querySelector(`[data-cat="${c + 1}"]`); if (up) up.classList.add('ex-flash'); opts.onChange && opts.onChange(api); return true; };
+    api.exchangeDown = c => { if (counts[c] < 1) { MM.sfx.bad(); MM.toast(T('Nu ai nimic de schimbat aici.', 'Nothing to exchange here.'), 'bad'); return false; } counts[c]--; counts[c - 1] += 10; MM.sfx.star(); api.render(); const dn = el.querySelector(`[data-cat="${c - 1}"]`); if (dn) dn.classList.add('ex-flash'); opts.onChange && opts.onChange(api); return true; };
     // bank with draggable pieces that drop into the matching column
     api.bank = function () {
       const b = h('div', { class: 'bank wood' });
